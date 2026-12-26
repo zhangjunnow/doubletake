@@ -1,5 +1,15 @@
 # doubletake
 
+> **Windows meeting-room fork** — this branch (`windows-rawpatch`) is a fork of
+> [omarroth/doubletake](https://github.com/omarroth/doubletake) (LGPL-3.0) with
+> Windows-only enhancements for wireless mirroring to TVs / Apple TV:
+>
+> - Continuous content-adaptive bitrate curve (instant wake, smooth slopes, idle saving)
+> - Fixed-by-default frame rate with mutually exclusive congestion/content control
+> - Encoder benchmark + persistent cache (cold start 3s → warm <1s)
+> - Display/sleep lock during mirroring; DDA auto-recovery with frozen-frame fallback
+> - `/eco` power-saving tier, `/ll` opt-in low-latency mode, device-selection launcher script
+
 Mirror a desktop and audio to Apple TV, macOS, and compatible AirPlay receivers.
 
 - Screen capture on Linux (Wayland and X11), macOS, and Windows.
