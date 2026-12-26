@@ -1,0 +1,35 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build doubletake.exe",
+            "type": "shell",
+            "command": "go",
+            "args": ["build", "-tags", "no_gstreamer", "-o", "doubletake.exe", "./cmd/doubletake"],
+            "options": {
+                "env": {
+                    "CGO_ENABLED": "1",
+                    "PATH": "C:\\Users\\zhang\\WorkBuddy\\2026-12-25-17-34-52\\tools\\mingw\\mingw64\\bin;C:\\Users\\zhang\\WorkBuddy\\2026-12-25-17-34-52\\tools\\go\\bin;${env:PATH}"
+                }
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": ["$go", "$gcc"]
+        },
+        {
+            "label": "test all",
+            "type": "shell",
+            "command": "go",
+            "args": ["test", "./..."],
+            "options": {
+                "env": {
+                    "CGO_ENABLED": "1",
+                    "PATH": "C:\\Users\\zhang\\WorkBuddy\\2026-12-25-17-34-52\\tools\\mingw\\mingw64\\bin;C:\\Users\\zhang\\WorkBuddy\\2026-12-25-17-34-52\\tools\\go\\bin;${env:PATH}"
+                }
+            },
+            "problemMatcher": []
+        }
+    ]
+}
