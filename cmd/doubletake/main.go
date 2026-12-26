@@ -308,6 +308,35 @@ func main() {
 		advertisement = device
 	}
 
+	// Optional Wake-on-LAN nudge before connecting (DOUBLETAKE_WAKE=1).
+	// Apple TV wakes on AirPlay by itself; this helps TVs in network standby.
+	if os.Getenv("DOUBLETAKE_WAKE") == "1" {
+		macSource := *expectedDeviceID
+		if macSource == "" && advertisement != nil {
+			macSource = advertisement.DeviceID
+		}
+		if macSource == "" {
+			if devices, derr := airplay.DiscoverAirPlayDevices(ctx); derr == nil {
+				for _, d := range devices {
+					if sameTargetIP(addr, d.IP) {
+						macSource = d.DeviceID
+						break
+					}
+				}
+			}
+		}
+		if mac, werr := airplay.ParseMACFromDeviceID(macSource); werr == nil {
+			if sendErr := airplay.SendWakeOnLAN(mac); sendErr != nil {
+				log.Printf("[WOL] wake %s failed: %v", mac, sendErr)
+			} else {
+				log.Printf("[WOL] sent magic packet to %s; waiting 2s for network standby", mac)
+				time.Sleep(2 * time.Second)
+			}
+		} else {
+			log.Printf("[WOL] skipping: no MAC advertised for %s (%v)", addr, werr)
+		}
+	}
+
 	runAudioOnly := func(device airplay.AirPlayDevice) {
 		if *videoSource != "" {
 			log.Fatal("the selected receiver supports audio only")
