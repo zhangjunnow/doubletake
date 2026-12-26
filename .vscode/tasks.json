@@ -8,7 +8,8 @@
             "args": ["build", "-tags", "no_gstreamer", "-o", "doubletake.exe", "./cmd/doubletake"],
             "options": {
                 "env": {
-                    "CGO_ENABLED": "1"
+                    "CGO_ENABLED": "1",
+                    "PATH": "C:\\Program Files\\Go\\bin;C:\\Users\\zhang\\AppData\\Local\\Programs\\WinLibs\\mingw64\\bin;${env:PATH}"
                 }
             },
             "group": {
@@ -24,7 +25,8 @@
             "args": ["test", "-tags", "no_gstreamer", "./..."],
             "options": {
                 "env": {
-                    "CGO_ENABLED": "1"
+                    "CGO_ENABLED": "1",
+                    "PATH": "C:\\Program Files\\Go\\bin;C:\\Users\\zhang\\AppData\\Local\\Programs\\WinLibs\\mingw64\\bin;${env:PATH}"
                 }
             },
             "problemMatcher": []
