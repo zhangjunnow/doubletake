@@ -1,0 +1,13 @@
+/bin
+/dist
+/artifacts
+/doubletake
+/doubletake-ctl
+/doubletake-manpages.tar.gz
+/SHA256SUMS
+
+# Windows build artifacts
+*.exe
+*.log
+*.pcapng
+/encoder-cache*
