@@ -605,7 +605,7 @@ func (c *AirPlayClient) failedSetupTeardownOnce(uri string, extraHeaders map[str
 	var request bytes.Buffer
 	fmt.Fprintf(&request, "TEARDOWN %s RTSP/1.0\r\n", uri)
 	fmt.Fprintf(&request, "CSeq: %d\r\n", seq)
-	fmt.Fprintf(&request, "User-Agent: %s\r\n", airPlayUserAgent)
+	fmt.Fprintf(&request, "User-Agent: %s\r\n", c.userAgent)
 	for key, value := range extraHeaders {
 		fmt.Fprintf(&request, "%s: %s\r\n", key, value)
 	}
@@ -700,6 +700,12 @@ func (c *AirPlayClient) setupMirrorSessionAttempt(ctx context.Context, cfg Strea
 	}
 	sourceVersion := airPlaySourceVersion
 	timingProtocol := policy.timing
+	if timingProtocol == timingProtocolNTP {
+		// Legacy AirTunes receivers (AppleTV3,2 reports srcvers 220.68) were
+		// built for era-appropriate senders; declaring a modern tvOS version
+		// can stall their render pipeline. RPiPlay also declares 220.68.
+		sourceVersion = "220.68"
+	}
 	var clock *mediaClock
 	if timingProtocol == timingProtocolPTP {
 		clock = &mediaClock{}

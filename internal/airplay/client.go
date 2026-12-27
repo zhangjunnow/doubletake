@@ -355,6 +355,9 @@ type AirPlayClient struct {
 	info      *ReceiverInfo
 	PairKeys  *PairKeys
 	sessionID string // X-Apple-Session-ID, set once per connection
+	// userAgent is the RTSP User-Agent. Legacy raw-pairing receivers expect
+	// an era-appropriate AirPlay version (AppleTV3,2 era: AirPlay/220.68).
+	userAgent string
 	PairingID string // Our pairing identifier (UUID)
 	pairType  int    // X-Apple-HKP pairing type for the current exchange
 	// pairingProtocol records the wire protocol that actually completed on this
@@ -409,6 +412,7 @@ func NewAirPlayClient(host string, port int) *AirPlayClient {
 	return &AirPlayClient{
 		host:      host,
 		port:      port,
+		userAgent: airPlayUserAgent,
 		sessionID: generateUUID(),
 		PairingID: generateUUID(),
 		pairType:  pairingTypeScreenCapture,
@@ -998,7 +1002,7 @@ func (c *AirPlayClient) httpRequestOnce(method, path, contentType string, body [
 	var buf bytes.Buffer
 	fmt.Fprintf(&buf, "%s %s RTSP/1.0\r\n", method, path)
 	fmt.Fprintf(&buf, "CSeq: %d\r\n", seq)
-	fmt.Fprintf(&buf, "User-Agent: %s\r\n", airPlayUserAgent)
+	fmt.Fprintf(&buf, "User-Agent: %s\r\n", c.userAgent)
 	for _, hdrs := range extraHeaders {
 		for k, v := range hdrs {
 			fmt.Fprintf(&buf, "%s: %s\r\n", k, v)
@@ -1039,7 +1043,7 @@ func (c *AirPlayClient) rawRequest(method, path, contentType string, body []byte
 	var buf bytes.Buffer
 	fmt.Fprintf(&buf, "%s %s RTSP/1.0\r\n", method, path)
 	fmt.Fprintf(&buf, "Content-Type: %s\r\n", contentType)
-	fmt.Fprintf(&buf, "User-Agent: %s\r\n", airPlayUserAgent)
+	fmt.Fprintf(&buf, "User-Agent: %s\r\n", c.userAgent)
 	fmt.Fprintf(&buf, "X-Apple-ProtocolVersion: 1\r\n")
 	for _, hdrs := range extraHeaders {
 		for k, v := range hdrs {
@@ -1093,7 +1097,7 @@ func (c *AirPlayClient) rtspRequestOnce(method, uri, contentType string, body []
 	var buf bytes.Buffer
 	fmt.Fprintf(&buf, "%s %s RTSP/1.0\r\n", method, uri)
 	fmt.Fprintf(&buf, "CSeq: %d\r\n", seq)
-	fmt.Fprintf(&buf, "User-Agent: %s\r\n", airPlayUserAgent)
+	fmt.Fprintf(&buf, "User-Agent: %s\r\n", c.userAgent)
 	// Do not send X-Apple-Session-ID here. Legacy CSeq/RAOP handlers can reject
 	// the combination, and the session is already identified by the TCP connection.
 	for k, v := range extraHeaders {

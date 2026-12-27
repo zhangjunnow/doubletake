@@ -1203,6 +1203,7 @@ func (c *AirPlayClient) rawPairVerify(ctx context.Context) error {
 	// raw pair-verify request. Raw-only software receivers also require this
 	// mixture even when they advertise the legacy-pairing feature bit.
 	// AirPlaySender.c:279500 (26A5388g).
+	c.userAgent = "AirPlay/220.68"
 	verifyHeaders := map[string]string{"X-Apple-PD": "1"}
 
 	// Generate ephemeral X25519 key pair
