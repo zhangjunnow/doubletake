@@ -476,10 +476,10 @@ func (c *videoRateController) recalculateLocked(now time.Time) {
 		}
 	}
 	if idle && !wasSaving {
-		log.Printf("[CAPTURE] content idle: %d kbps + 30fps saving tier", c.staticBitrateKbps)
+		dbg("[CAPTURE] content idle: %d kbps + 30fps saving tier", c.staticBitrateKbps)
 	}
 	if !idle && wasSaving {
-		log.Printf("[CAPTURE] content active: ramping back toward ceiling %d kbps + %dfps", c.maxBitrateKbps, c.maxFPS)
+		dbg("[CAPTURE] content active: ramping back toward ceiling %d kbps + %dfps", c.maxBitrateKbps, c.maxFPS)
 	}
 	c.activitySaving = idle
 
@@ -630,7 +630,7 @@ func (c *videoRateController) updateActivityFPSLocked(idle bool, now time.Time) 
 		log.Printf("[CAPTURE] disabling automatic video frame-rate changes for this pipeline: %v", err)
 		return
 	}
-	log.Printf("[CAPTURE] content controller changed video frame rate from %d to %d fps", c.fps, next)
+	dbg("[CAPTURE] content controller changed video frame rate from %d to %d fps", c.fps, next)
 	c.fps = next
 }
 
@@ -665,7 +665,7 @@ func (c *videoRateController) applyBitrateLocked(bitrate int, now time.Time) {
 		log.Printf("[CAPTURE] disabling automatic video bitrate changes for this encoder: %v", err)
 		return
 	}
-	log.Printf("[CAPTURE] network controller changed video bitrate from %d to %d kbps", c.bitrateKbps, bitrate)
+	dbg("[CAPTURE] network controller changed video bitrate from %d to %d kbps", c.bitrateKbps, bitrate)
 	c.bitrateKbps = bitrate
 	c.lastBitrateChange = now
 }
@@ -709,7 +709,7 @@ func (c *videoRateController) updateFPSLocked(target int, now time.Time) {
 		log.Printf("[CAPTURE] disabling automatic video frame-rate changes for this pipeline: %v", err)
 		return
 	}
-	log.Printf("[CAPTURE] network controller changed video frame rate from %d to %d fps", c.fps, next)
+	dbg("[CAPTURE] network controller changed video frame rate from %d to %d fps", c.fps, next)
 	c.fps = next
 	c.fpsCandidateSince = now
 }

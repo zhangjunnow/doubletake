@@ -280,6 +280,30 @@ func main() {
 	var advertisement *airplay.AirPlayDevice
 	if *target != "" {
 		addr = *target
+		// Best-effort discovery for direct -target sessions: it supplies the
+		// advertised RAOP port for 501 fallback and the device ID for pairing,
+		// without requiring the interactive picker. A failed/offline discovery
+		// is non-fatal so direct IP connections still work.
+		var portRequested bool
+		flag.Visit(func(f *flag.Flag) {
+			if f.Name == "port" {
+				portRequested = true
+			}
+		})
+		discoverCtx, discoverCancel := context.WithTimeout(ctx, 1500*time.Millisecond)
+		if devices, derr := airplay.DiscoverAirPlayDevices(discoverCtx); derr == nil {
+			for i := range devices {
+				d := &devices[i]
+				if sameTargetIP(addr, d.IP) || (*expectedDeviceID != "" && strings.EqualFold(d.DeviceID, *expectedDeviceID)) {
+					advertisement = d
+					if !portRequested {
+						*port = d.Port
+					}
+					break
+				}
+			}
+		}
+		discoverCancel()
 		if *noVideo {
 			var requestedPort int
 			flag.Visit(func(f *flag.Flag) {
@@ -794,6 +818,50 @@ func main() {
 	}
 	defer session.Close()
 	log.Printf("mirror session ready (data port: %d)", session.DataPort)
+
+	// Compact periodic status line: dynamic bitrate/fps change continuously, so
+	// printing every encoder adjustment floods the console. One line every 10s
+	// (DOUBLETAKE_STATUS_INTERVAL seconds, 0 = off) keeps the live parameters
+	// visible without the scroll; -debug still shows every adjustment.
+	statusIntervalSec := 10
+	if raw := os.Getenv("DOUBLETAKE_STATUS_INTERVAL"); raw != "" {
+		if v, err := strconv.Atoi(raw); err == nil {
+			statusIntervalSec = v
+		}
+	}
+	if statusIntervalSec > 0 && !*debug {
+		audioName := "无音频"
+		if !*noAudio && session.HasAudio() {
+			if session.AudioCodec() == airplay.AudioCodecALAC {
+				audioName = "ALAC 音频"
+			} else {
+				audioName = "AAC-ELD 音频"
+			}
+		}
+		printStatus := func() {
+			format := capture.Format()
+			ceiling := *bitrate
+			if ceiling <= 0 {
+				ceiling = format.BitrateKbps
+			}
+			fmt.Printf("[状态] %dx%d · %dfps · 动态码率 %.1fM（上限 %.0fM）· %s\n",
+				format.Width, format.Height, format.FPS,
+				float64(format.BitrateKbps)/1000, float64(ceiling)/1000, audioName)
+		}
+		printStatus()
+		go func(sec int) {
+			ticker := time.NewTicker(time.Duration(sec) * time.Second)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					printStatus()
+				}
+			}
+		}(statusIntervalSec)
+	}
 
 	go func() {
 		<-ctx.Done()
